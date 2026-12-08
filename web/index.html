@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexusForex — Forex & Gold Algo Trading Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script src="lightweight-charts.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="navbar">
+      <div class="logo-group">
+        <div class="logo-icon">💱</div>
+        <div>
+          <h1>NexusForex Algo Engine</h1>
+          <p class="subtitle">Unified TSFM & Agentic Quantitative Trading for Forex, Gold & Crypto</p>
+        </div>
+      </div>
+      <div class="nav-controls">
+        <!-- Forex Pair Selector -->
+        <select class="pair-select" id="pair-selector">
+          <option value="EUR/USD" selected>EUR/USD (Euro / US Dollar)</option>
+          <option value="GBP/USD">GBP/USD (British Pound / US Dollar)</option>
+          <option value="USD/JPY">USD/JPY (US Dollar / Japanese Yen)</option>
+          <option value="USD/CHF">USD/CHF (US Dollar / Swiss Franc)</option>
+          <option value="USD/CAD">USD/CAD (US Dollar / Canadian Dollar)</option>
+          <option value="AUD/USD">AUD/USD (Australian Dollar / US Dollar)</option>
+          <option value="NZD/USD">NZD/USD (New Zealand Dollar / US Dollar)</option>
+          <option value="XAU/USD">XAU/USD (Gold / US Dollar)</option>
+          <option value="BTC/USD">BTC/USD (Bitcoin / US Dollar)</option>
+        </select>
+
+        <button class="btn btn-primary" id="btn-run-pipeline">⚡ Run Single Cycle</button>
+        <button class="btn btn-emerald" id="btn-toggle-autoloop">▶️ Start Live Auto Loop</button>
+        <button class="btn btn-rose" id="btn-force-trade">🎯 Force MT5 Order Test</button>
+        <button class="btn btn-secondary" id="btn-run-backtest">📈 Strategy Tester</button>
+      </div>
+    </header>
+
+    <!-- 24/7 Continuous Trading Mode Banner -->
+    <section class="scheduler-banner glass-card">
+      <div class="scheduler-info">
+        <div class="status-pill" id="scheduler-status-pill">
+          <span class="dot green"></span> <strong id="sched-status-text">🟢 24/7 CONTINUOUS TRADING MODE ACTIVE</strong>
+        </div>
+        <div class="utc-clock">
+          <span>Market Time:</span> <strong id="clock-utc">00:00:00 UTC</strong>
+        </div>
+      </div>
+      <div class="mode-badge-group">
+        <span class="badge emerald">⚡ 24/7 Non-Stop Execution (Forex, Gold & Crypto)</span>
+      </div>
+    </section>
+
+    <!-- Main Grid -->
+    <main class="dashboard-grid">
+      
+      <!-- Top Metrics Banner -->
+      <section class="metrics-banner glass-card">
+        <div class="metric-box">
+          <span class="label">Selected FX Pair</span>
+          <span class="value" id="m-symbol">EUR/USD</span>
+          <span class="sub" id="m-price">0.00000</span>
+        </div>
+        <div class="metric-box">
+          <span class="label">TSFM Ensemble Signal</span>
+          <span class="value signal-badge" id="m-tsfm-signal">INITIALIZING...</span>
+          <span class="sub" id="m-tsfm-conf">Confidence: --%</span>
+        </div>
+        <div class="metric-box">
+          <span class="label">Consensus Trade Action</span>
+          <span class="value signal-badge" id="m-consensus-action">WAITING</span>
+          <span class="sub" id="m-conviction">Conviction: --%</span>
+        </div>
+        <div class="metric-box">
+          <span class="label">Standard Lot Sizing</span>
+          <span class="value" id="m-pos-size">0.00 Lots</span>
+          <span class="sub" id="m-var">1D VaR(95%): $0.00</span>
+        </div>
+      </section>
+
+      <!-- Row 2: TSFM Ensemble Model Cards (6 Foundation Models) -->
+      <section class="section-container">
+        <h2 class="section-title">🔮 6-Model Time-Series Foundation Ensemble (TSFM Engine)</h2>
+        <div class="models-grid models-grid-6">
+          
+          <!-- Kronos -->
+          <div class="model-card glass-card">
+            <div class="card-header">
+              <span class="badge rose">shiyu-coder Kronos</span>
+              <span class="specialty">K-Line Tokenizer</span>
+            </div>
+            <div class="card-body">
+              <div class="stat-row"><span>Pattern Token:</span><strong id="k-pattern">--</strong></div>
+              <div class="stat-row"><span>Tokenizer:</span><strong id="k-tok">KLine-v1</strong></div>
+              <div class="stat-row"><span>Forecast Target:</span><strong id="k-target">--</strong></div>
+            </div>
+            <div class="card-footer" id="k-signal-tag">BUY</div>
+          </div>
+
+          <!-- Chronos -->
+          <div class="model-card glass-card">
+            <div class="card-header">
+              <span class="badge blue">Amazon Chronos</span>
+              <span class="specialty">Tokenized Forecast</span>
+            </div>
+            <div class="card-body">
+              <div class="stat-row"><span>P10 Target:</span><strong id="c-p10">--</strong></div>
+              <div class="stat-row"><span>P50 Expected:</span><strong id="c-p50">--</strong></div>
+              <div class="stat-row"><span>P90 Target:</span><strong id="c-p90">--</strong></div>
+              <div class="stat-row"><span>24h Expected Return:</span><strong class="highlight" id="c-ret">--%</strong></div>
+            </div>
+            <div class="card-footer" id="c-signal-tag">BUY</div>
+          </div>
+
+          <!-- TimesFM -->
+          <div class="model-card glass-card">
+            <div class="card-header">
+              <span class="badge purple">Google TimesFM</span>
+              <span class="specialty">Patch Trend Projection</span>
+            </div>
+            <div class="card-body">
+              <div class="stat-row"><span>Patch Trend:</span><strong id="t-trend">--</strong></div>
+              <div class="stat-row"><span>Momentum Score:</span><strong id="t-momentum">--</strong></div>
+              <div class="stat-row"><span>Horizon Target:</span><strong id="t-target">--</strong></div>
+            </div>
+            <div class="card-footer" id="t-signal-tag">BUY</div>
+          </div>
+
+          <!-- Lag-Llama -->
+          <div class="model-card glass-card">
+            <div class="card-header">
+              <span class="badge orange">ServiceNow Lag-Llama</span>
+              <span class="specialty">Volatility & Tail-Risk</span>
+            </div>
+            <div class="card-body">
+              <div class="stat-row"><span>Ann. Volatility:</span><strong id="l-vol">--%</strong></div>
+              <div class="stat-row"><span>5% Tail Risk:</span><strong id="l-tail">--%</strong></div>
+              <div class="stat-row"><span>Vol Regime:</span><strong id="l-regime">--</strong></div>
+            </div>
+            <div class="card-footer" id="l-signal-tag">HOLD</div>
+          </div>
+
+          <!-- MOIRAI -->
+          <div class="model-card glass-card">
+            <div class="card-header">
+              <span class="badge cyan">Salesforce MOIRAI</span>
+              <span class="specialty">Cross-Pair Correlation</span>
+            </div>
+            <div class="card-body">
+              <div class="stat-row"><span>Pair Correlation:</span><strong id="m-corr">--</strong></div>
+              <div class="stat-row"><span>DXY Spillover:</span><strong id="m-spillover">--</strong></div>
+              <div class="stat-row"><span>Multivariate State:</span><strong id="m-state">--</strong></div>
+            </div>
+            <div class="card-footer" id="m-signal-tag">BUY</div>
+          </div>
+
+          <!-- UniTS -->
+          <div class="model-card glass-card">
+            <div class="card-header">
+              <span class="badge emerald">Harvard/MIT UniTS</span>
+              <span class="specialty">Regime & Anomaly</span>
+            </div>
+            <div class="card-body">
+              <div class="stat-row"><span>Classified Regime:</span><strong id="u-regime">--</strong></div>
+              <div class="stat-row"><span>Anomaly Status:</span><strong id="u-anomaly">--</strong></div>
+              <div class="stat-row"><span>24h Return:</span><strong id="u-ret">--%</strong></div>
+            </div>
+            <div class="card-footer" id="u-signal-tag">SELL</div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Tab Switcher Navigation -->
+      <div class="tab-switcher">
+        <button class="tab-btn active" id="tab-btn-forecast">🔮 Live Forecast & On-Chart HUD</button>
+        <button class="tab-btn" id="tab-btn-strategy">📈 Strategy Tester & List of Trades</button>
+      </div>
+
+      <!-- VIEW 1: Live Forecast & On-Chart HUD Split -->
+      <section class="split-grid tab-content active" id="view-forecast">
+        
+        <!-- Left: Price Chart with UPPER-RIGHT ON-CHART HUD OVERLAY -->
+        <div class="chart-container glass-card relative-container">
+          
+          <!-- UPPER-RIGHT ON-CHART HUD OVERLAY -->
+          <div class="on-chart-hud" id="on-chart-hud">
+            <div class="hud-header">STATUS HUD</div>
+            <div class="hud-row"><span>Signal Timeframe:</span> <strong id="hud-timeframe" style="color: var(--accent-cyan);">1-Hour (1H)</strong></div>
+            <div class="hud-row"><span>Forecast Horizon:</span> <strong id="hud-horizon" style="color: var(--accent-purple);">24 Hours (T+24h)</strong></div>
+            <div class="hud-row"><span>Current Trend:</span> <strong id="hud-trend" class="hud-bull">BULLISH</strong></div>
+            <div class="hud-row"><span>Current RSI:</span> <strong id="hud-rsi">52.4</strong></div>
+            <div class="hud-row"><span>ADX Strength:</span> <strong id="hud-adx">28.4 (OK)</strong></div>
+            <div class="hud-row"><span>Current ATR:</span> <strong id="hud-atr">16.2 pips</strong></div>
+            <div class="hud-row"><span>Session Status:</span> <strong id="hud-session" class="hud-active">🟢 ACTIVE 24/7</strong></div>
+            <div class="hud-row"><span>Latest Action:</span> <strong id="hud-action" class="hud-action-buy">BUY</strong></div>
+          </div>
+
+          <div class="chart-header">
+            <h3>📊 Live Forex Pip Forecast Chart</h3>
+            <span class="chart-tag" id="chart-type-tag">Real-Time Forecast</span>
+          </div>
+
+          <!-- TradingView-style Flexible Timeframe Toolbar -->
+          <div class="timeframe-bar" id="timeframe-bar">
+            <span class="tf-label">Timeframe:</span>
+            <button class="tf-btn" data-tf="1m">1m</button>
+            <button class="tf-btn" data-tf="5m">5m</button>
+            <button class="tf-btn" data-tf="15m">15m</button>
+            <button class="tf-btn active" data-tf="1h">1H</button>
+            <button class="tf-btn" data-tf="4h">4H</button>
+            <button class="tf-btn" data-tf="12h">12H</button>
+            <button class="tf-btn" data-tf="1D">1D</button>
+            <button class="tf-btn" data-tf="1W">1W</button>
+          </div>
+
+          <div class="canvas-wrapper">
+            <div id="tvChartContainer" style="width: 100%; height: 100%; min-height: 280px;"></div>
+          </div>
+        </div>
+
+        <!-- Right: Adversarial Bull vs Bear Debate Console -->
+        <div class="debate-container glass-card">
+          <div class="debate-header">
+            <h3>⚔️ Adversarial Bull vs. Bear Forex Debate Console</h3>
+            <span class="debate-origin">TradingAgents & AgenticTrading</span>
+          </div>
+          <div class="debate-log" id="debate-log">
+            <div class="debate-message system">
+              <span class="speaker">[System]</span> Select a Forex pair and click "Run FX Agent Cycle".
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- VIEW 2: Strategy Tester & List of Trades -->
+      <section class="section-container tab-content" id="view-strategy">
+        <div class="glass-card">
+          <div class="strategy-header">
+            <h3>📈 TradingView Strategy Tester Summary</h3>
+            <span class="subtitle">Historical Backtest Performance Analytics</span>
+          </div>
+
+          <!-- Strategy Performance Cards -->
+          <div class="metrics-banner strategy-metrics-grid">
+            <div class="metric-box">
+              <span class="label">Profit Factor</span>
+              <span class="value highlight-emerald" id="st-profit-factor">--</span>
+              <span class="sub">Gross Win / Gross Loss</span>
+            </div>
+            <div class="metric-box">
+              <span class="label">Max Drawdown</span>
+              <span class="value highlight-rose" id="st-max-dd">--%</span>
+              <span class="sub">Peak-to-Trough Decline</span>
+            </div>
+            <div class="metric-box">
+              <span class="label">Avg Win / Loss Ratio</span>
+              <span class="value" id="st-win-loss-ratio">--</span>
+              <span class="sub">Ratio: Avg Win vs Loss</span>
+            </div>
+            <div class="metric-box">
+              <span class="label">Sharpe Ratio</span>
+              <span class="value" id="st-sharpe">--</span>
+              <span class="sub">Risk-Adjusted Return</span>
+            </div>
+            <div class="metric-box">
+              <span class="label">Win Rate</span>
+              <span class="value" id="st-win-rate">--%</span>
+              <span class="sub" id="st-total-trades">0 Trades Executed</span>
+            </div>
+          </div>
+
+          <!-- Historical Trade List Table -->
+          <h4 class="trades-title">📋 TradingView List of Trades</h4>
+          <div class="table-wrapper">
+            <table class="trades-table">
+              <thead>
+                <tr>
+                  <th>Trade #</th>
+                  <th>Type</th>
+                  <th>Symbol</th>
+                  <th>Entry Bar</th>
+                  <th>Entry Price</th>
+                  <th>Exit Bar</th>
+                  <th>Exit Price</th>
+                  <th>PnL ($)</th>
+                  <th>PnL (%)</th>
+                  <th>Result</th>
+                </tr>
+              </thead>
+              <tbody id="trades-table-body">
+                <tr><td colspan="10" class="text-center">Click "Strategy Tester" to load historical trade logs.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Row 4: LLM Domain Agents + Telegram Notification Settings -->
+      <section class="split-grid">
+        
+        <!-- LLM Domain Agents Summary -->
+        <div class="domain-agents-container glass-card">
+          <h3>🤖 LLM Forex Domain Specialists</h3>
+          <div class="agent-item">
+            <div class="agent-icon">📰</div>
+            <div>
+              <div class="agent-name">FinGPT Forex Sentiment Agent</div>
+              <p class="agent-desc" id="fingpt-desc">Sentiment Score: -- (Waiting for headlines)</p>
+            </div>
+          </div>
+          <div class="agent-item">
+            <div class="agent-icon">🏛️</div>
+            <div>
+              <div class="agent-name">FinRobot Macro & Interest Rate Agent</div>
+              <p class="agent-desc" id="finrobot-desc">Yield Differentials & Rates: --</p>
+            </div>
+          </div>
+          <div class="agent-item">
+            <div class="agent-icon">📐</div>
+            <div>
+              <div class="agent-name">Technical & Pip Factor Agent</div>
+              <p class="agent-desc" id="tech-desc">RSI(14), MACD Pips & ATR: --</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- MetaTrader 5 Live Broker Execution Setup -->
+        <div class="execution-container glass-card">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h3>🔌 MetaTrader 5 (MT5) Live Broker Setup</h3>
+            <span class="badge" id="mt5-status-badge" style="background: rgba(255,255,255,0.06);">⚪ Paper Trading</span>
+          </div>
+          <div class="notification-setup-box">
+            <div class="control-row">
+              <label>Enable Real MT5 Live Execution:</label>
+              <input type="checkbox" id="chk-enable-mt5">
+            </div>
+            <div class="control-row">
+              <label>MT5 Account Login Number:</label>
+              <input type="text" id="input-mt5-account" class="input-text" placeholder="e.g. 50123456">
+            </div>
+            <div class="control-row">
+              <label>MT5 Investor/Trader Password:</label>
+              <input type="password" id="input-mt5-password" class="input-text" placeholder="••••••••••••">
+            </div>
+            <div class="control-row">
+              <label>MT5 Broker Server Name:</label>
+              <input type="text" id="input-mt5-server" class="input-text" placeholder="e.g. ICMarkets-Demo, Exness-Real">
+            </div>
+            <div id="mt5-summary-box" style="padding: 8px 12px; background: rgba(255,255,255,0.03); border-radius: 6px; font-size: 11px; color: var(--text-muted);">
+              <span>Account: <strong id="mt5-acc-num" style="color: var(--text-main);">Paper Simulation</strong></span> | 
+              <span>Balance: <strong id="mt5-acc-bal" style="color: var(--accent-emerald);">$100,000.00</strong></span> | 
+              <span>Leverage: <strong id="mt5-acc-lev" style="color: var(--text-main);">1:100</strong></span>
+            </div>
+            <button class="btn btn-emerald btn-sm" id="btn-connect-mt5">🔌 Connect & Test MT5 Account</button>
+          </div>
+        </div>
+
+        <!-- Telegram & Mobile Notifications Setup -->
+        <div class="execution-container glass-card">
+          <h3>📱 Mobile & Telegram Real-Time Alerts Setup</h3>
+          <div class="notification-setup-box">
+            <div class="control-row">
+              <label>Enable Telegram Alerts:</label>
+              <input type="checkbox" id="chk-enable-telegram" checked>
+            </div>
+            <div class="control-row">
+              <label>Telegram Bot Token:</label>
+              <input type="text" id="input-bot-token" class="input-text" value="7890123456:AAFx_NexusForexBotToken">
+            </div>
+            <div class="control-row">
+              <label>Telegram Chat ID / Channel:</label>
+              <input type="text" id="input-chat-id" class="input-text" value="@NexusForexSignals">
+            </div>
+            <button class="btn btn-secondary btn-sm" id="btn-save-telegram">🔔 Test & Save Telegram Alerts</button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Row 5: Real-Time Live Order Execution & Trade History Table -->
+      <section class="section-container">
+        <div class="glass-card">
+          <div class="strategy-header">
+            <h3>⚡ Real-Time Live Order Execution & Trade Log</h3>
+            <span class="subtitle">Live Order Routing via QuantDinger Engine</span>
+          </div>
+          <div class="table-wrapper">
+            <table class="trades-table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Timestamp (UTC)</th>
+                  <th>Symbol</th>
+                  <th>Action</th>
+                  <th>Lots</th>
+                  <th>Exec Price</th>
+                  <th>SL / TP</th>
+                  <th>1D VaR (95%)</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="live-orders-table-body">
+                <tr><td colspan="9" class="text-center">Awaiting live trade cycle execution... Click "Run Single Cycle" or "Start Live Auto Loop".</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

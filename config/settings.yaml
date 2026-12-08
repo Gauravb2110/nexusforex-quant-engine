@@ -1,0 +1,96 @@
+assets:
+  asset_class: forex_crypto
+  benchmark_symbol: DXY
+  forex_pairs:
+  - EUR/USD
+  - GBP/USD
+  - USD/JPY
+  - USD/CHF
+  - USD/CAD
+  - AUD/USD
+  - NZD/USD
+  - XAU/USD
+  - BTC/USD
+  target_symbol: EUR/USD
+  timeframe: 1h
+execution:
+  default_order_type: LIMIT
+  engine: QuantDinger
+  mt5:
+    account: 'DEMO_ACCOUNT_ID'
+    enabled: true
+    server: MetaQuotes-Demo
+  routing_algorithm: VWAP_FX_ROUTER
+  slippage_tolerance_pips: 0.5
+llm_agents:
+  fingpt:
+    model: FinGPT-v3.3-Forex-Llama3-8B
+    sentiment_threshold: 0.2
+  finrobot:
+    macro_indicators:
+    - FEDFUNDS
+    - ECBRATE
+    - BOERATE
+    - BOJRATE
+    - CPI
+    - NFP
+    - DXY
+  technical:
+    indicators:
+    - RSI
+    - MACD
+    - EMA_50
+    - EMA_200
+    - ATR_PIPS
+llm_gateway:
+  api_key: EMPTY
+  base_url: http://localhost:11434/v1
+  model: llama3.3-70b-instruct
+  provider: simulation
+risk:
+  default_lot_size: 1.0
+  kelly_fraction: 0.5
+  max_drawdown_limit_pct: 4.0
+  max_leverage: 30.0
+  max_portfolio_risk_pct: 1.5
+  var_confidence_level: 0.95
+scheduler:
+  cycle_interval_seconds: 300
+  enabled: false
+  mode: 24/7_always_active
+system:
+  mode: simulation
+  name: NexusForex Algo Trading Engine
+  version: 2.1.0
+tsfm_ensemble:
+  chronos:
+    num_samples: 100
+    prediction_length: 24
+    quantiles:
+    - 0.1
+    - 0.5
+    - 0.9
+  kronos:
+    tokenizer: KLineQuantizer-v1
+    version: Kronos-base
+  lag_llama:
+    distribution: student-t
+    lag_depth: 32
+  moirai:
+    multivariate_assets:
+    - EUR/USD
+    - GBP/USD
+    - USD/JPY
+    - XAU/USD
+    - BTC/USD
+    - DXY
+    patch_size: 16
+  timesfm:
+    context_length: 512
+    horizon_length: 24
+  units:
+    regimes:
+    - BULLISH_TREND
+    - BEARISH_TREND
+    - RANGING
+    - HIGH_VOLATILITY_CRASH
